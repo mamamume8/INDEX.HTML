@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta Socioemocional - UE Rosa Olga Villacrés Lozano</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS para la exportación a Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .habilidad-card { border-left: 5px solid #2563eb; }
+        /* Ocultar barra de desplazamiento para un diseño más limpio en la tabla */
+        .table-container::-webkit-scrollbar { width: 8px; height: 8px; }
+        .table-container::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased pb-16">
+
+    <!-- Encabezado Institucional -->
+    <header class="bg-white shadow-md border-b-4 border-blue-700 py-8 mb-8">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 tracking-wide uppercase">Unidad Educativa</h1>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-blue-700 mt-1 uppercase">Rosa Olga Villacrés Lozano</h2>
+            <h3 class="text-lg md:text-xl font-semibold text-gray-600 mt-3 tracking-widest bg-gray-100 inline-block px-6 py-2 rounded-full border border-gray-200">ENCUESTA SOCIOEMOCIONAL</h3>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 space-y-8">
+
+        <!-- SECCIÓN 1: FORMULARIO DE REGISTRO -->
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-100">
+            <form id="formularioEncuesta">
+                
+                <!-- Datos Generales -->
+                <div class="mb-10">
+                    <h4 class="text-xl font-bold text-gray-800 border-b-2 border-blue-200 pb-2 mb-6 flex items-center">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">1</span>
+                        Registro de Estudiante
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Apellidos y Nombres Completos *</label>
+                            <input type="text" id="nombreCompleto" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 uppercase outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Edad *</label>
+                            <input type="number" id="edad" min="4" max="99" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Sexo *</label>
+                            <select id="sexo" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                                <option value="" disabled selected>Seleccione...</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Femenino">Femenino</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Dirección Domiciliaria *</label>
+                            <input type="text" id="direccion" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Grado o Curso *</label>
+                            <input type="text" id="grado" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Fecha de Aplicación *</label>
+                            <input type="date" id="fecha" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Nombre del Aplicador *</label>
+                            <input type="text" id="aplicador" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition uppercase">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuestionario Habilidades 1 a 9 -->
+                <div class="mb-10">
+                    <h4 class="text-xl font-bold text-gray-800 border-b-2 border-blue-200 pb-2 mb-6 flex items-center">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">2</span>
+                        Cuestionario por Habilidades
+                    </h4>
+                    <div id="contenedorHabilidades" class="space-y-8">
+                        <!-- Se generará mediante JS -->
+                    </div>
+                </div>
+
+                <!-- Categorías 10 a 12 -->
+                <div class="mb-10">
+                    <h4 class="text-xl font-bold text-gray-800 border-b-2 border-blue-200 pb-2 mb-6 flex items-center">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">3</span>
+                        Categorías Adicionales y Docente
+                    </h4>
+                    
+                    <div class="space-y-6">
+                        <!-- 10. Entorno Familiar -->
+                        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                            <h5 class="text-lg font-bold text-indigo-800 mb-4">10. Entorno Familiar</h5>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block font-medium text-gray-700 mb-2">P1: Siento que mi familia me brinda apoyo y guía cuando tomo una decisión que no ha sido la mejor.</label>
+                                    <select id="entorno_fam_1" required class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        <option value="Siempre">Siempre</option>
+                                        <option value="Casi siempre">Casi siempre</option>
+                                        <option value="A veces">A veces</option>
+                                        <option value="Nunca">Nunca</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-gray-700 mb-2">P2: Considero que la influencia que mi familia tiene en mi comportamiento diario es positiva.</label>
+                                    <select id="entorno_fam_2" required class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        <option value="Siempre">Siempre</option>
+                                        <option value="Casi siempre">Casi siempre</option>
+                                        <option value="A veces">A veces</option>
+                                        <option value="Nunca">Nunca</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 11. Entorno Escolar -->
+                        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                            <h5 class="text-lg font-bold text-indigo-800 mb-4">11. Entorno Escolar</h5>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block font-medium text-gray-700 mb-2">P1 (Seguridad y Bienestar): Siento que mi institución educativa es un lugar seguro donde me agrada estar y aprender.</label>
+                                    <select id="entorno_esc_1" required class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        <option value="Siempre">Siempre</option>
+                                        <option value="Casi siempre">Casi siempre</option>
+                                        <option value="A veces">A veces</option>
+                                        <option value="Nunca">Nunca</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-gray-700 mb-2">P2 (Relaciones con Pares): Siento que tengo buenas amistades y relaciones positivas con mis compañeros en el colegio.</label>
+                                    <select id="entorno_esc_2" required class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="" disabled selected>Seleccione...</option>
+                                        <option value="Siempre">Siempre</option>
+                                        <option value="Casi siempre">Casi siempre</option>
+                                        <option value="A veces">A veces</option>
+                                        <option value="Nunca">Nunca</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 12. Evaluación del Docente -->
+                        <div class="bg-blue-50 p-6 rounded-lg border border-blue-200 shadow-inner">
+                            <h5 class="text-lg font-bold text-blue-900 mb-2">12. Evaluación del Docente</h5>
+                            <p class="text-sm text-gray-600 mb-4 italic">Sección exclusiva para el evaluador o docente.</p>
+                            <div>
+                                <label class="block font-medium text-gray-800 mb-2">Estado emocional percibido en el estudiante:</label>
+                                <select id="eval_docente" required class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                                    <option value="" disabled selected>Seleccione el estado...</option>
+                                    <option value="Asustado">Asustado</option>
+                                    <option value="Emocionado">Emocionado</option>
+                                    <option value="Triste">Triste</option>
+                                    <option value="Enojado">Enojado</option>
+                                    <option value="Asustado preocupado">Asustado preocupado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de Envío -->
+                <div class="flex justify-center mt-10 pt-6 border-t border-gray-200">
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold text-lg py-4 px-12 rounded-xl shadow-lg transform transition hover:scale-105">
+                        FINALIZAR Y GUARDAR REGISTRO
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- SECCIÓN 2: BASE DE DATOS Y EXCEL -->
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-100">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 border-b border-gray-200 pb-4">
+                <h4 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    Base de Datos Acumulativa
+                </h4>
+                <div class="flex space-x-3">
+                    <button onclick="descargarExcel()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Descargar Excel
+                    </button>
+                    <button onclick="limpiarBaseDatos()" class="text-red-500 hover:text-red-700 font-medium px-4 py-2 rounded transition">
+                        Borrar Todo
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto border border-gray-200 rounded-lg">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left font-bold text-gray-600 uppercase tracking-wider">Apellidos y Nombres</th>
+                            <th class="px-6 py-3 text-left font-bold text-gray-600 uppercase tracking-wider">Curso</th>
+                            <th class="px-6 py-3 text-left font-bold text-gray-600 uppercase tracking-wider">Fecha</th>
+                            <th class="px-6 py-3 text-left font-bold text-gray-600 uppercase tracking-wider">Est. Docente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEstudiantes" class="bg-white divide-y divide-gray-200">
+                        <!-- Inyectado por JS -->
+                    </tbody>
+                </table>
+                <div id="mensajeVacio" class="hidden text-center py-8 text-gray-500 italic">
+                    No hay estudiantes registrados. Guarde un registro para verlo aquí.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- LÓGICA DE LA APLICACIÓN -->
+    <script>
+        // 1. Estructura de las 9 Habilidades Socioemocionales
+        const cuestionario = [
+            {
+                id: 1, titulo: "Autoconocimiento",
+                objetivo: "Reflexionar sobre la identidad personal, la orientación vocacional y las metas de vida.",
+                preguntas: [
+                    "¿Quién eres tú? ¿Cómo te definirías en tres palabras?",
+                    "¿Cuáles son tus características, cualidades y defectos?",
+                    "¿Cómo te ves de aquí a 5 años? ¿Qué te gustaría estar haciendo?"
+                ]
+            },
+            {
+                id: 2, titulo: "Pensamiento crítico",
+                objetivo: "Analizar la validez de la información para generar soluciones a problemas complejos.",
+                preguntas: [
+                    "¿Qué harías para determinar una fuente confiable y diferenciar entre información falsa y verdadera?",
+                    "Cuando te enfrentas a problemas complejos, ¿qué haces para resolverlos?"
+                ]
+            },
+            {
+                id: 3, titulo: "Manejo de problemas",
+                objetivo: "Identificar problemas simples y complejos para proponer soluciones y evaluar su efectividad.",
+                preguntas: [
+                    "¿Cómo diferencias un problema simple de uno complejo?",
+                    "¿De qué manera planteas soluciones a problemas cotidianos?",
+                    "¿Qué haces cuando la solución dada a un problema no dio resultado?"
+                ]
+            },
+            {
+                id: 4, titulo: "Toma de decisiones",
+                objetivo: "Analizar y evaluar opciones considerando riesgos y beneficios a través de la reflexión e implicaciones éticas.",
+                preguntas: [
+                    "¿Qué sientes cuando en una decisión importante te están presionando a hacer algo que consideras incorrecto?",
+                    "Cuando debes tomar una decisión, ¿importan tus valores? ¿Los pones por encima del beneficio?"
+                ]
+            },
+            {
+                id: 5, titulo: "Pensamiento creativo",
+                objetivo: "Utilizar la creatividad en la generación de ideas innovadoras para problemas simples y complejos.",
+                preguntas: [
+                    "Si dibujaras el fondo del mar, ¿cuáles son los principales colores que utilizarías? ¿Qué elemento dibujarías?",
+                    "Además de colorear, ¿qué más se puede hacer con un lápiz de color?"
+                ]
+            },
+            {
+                id: 6, titulo: "Trabajo en equipo",
+                objetivo: "Colaborar de manera efectiva con otros.",
+                preguntas: [
+                    "¿Qué haces para participar y aportar activamente en un trabajo o proyecto de equipo?",
+                    "¿Cómo reaccionas cuando una o más personas con las que realizas trabajo en equipo tienen ideas distintas?"
+                ]
+            },
+            {
+                id: 7, titulo: "Empatía",
+                objetivo: "Demostrar comportamientos solidarios en situaciones adversas.",
+                preguntas: [
+                    "¿Cómo te relacionas con personas que son de otros países y que tienen costumbres y lenguaje distinto?",
+                    "¿Qué haces para entender otras culturas y costumbres?",
+                    "¿Qué haces para ayudar a otras personas cuando enfrentan una situación difícil?"
+                ]
+            },
+            {
+                id: 8, titulo: "Relaciones interpersonales",
+                objetivo: "Establecer relaciones positivas en diversos contextos sociales.",
+                preguntas: [
+                    "¿Qué cualidades tuyas te permiten mantener una buena relación y comunicación con otras personas?",
+                    "¿Qué estrategias utilizas para comunicarte adecuadamente con otras personas cuyas ideas u opiniones son distintas a las tuyas?"
+                ]
+            },
+            {
+                id: 9, titulo: "Manejo de emociones y sentimientos",
+                objetivo: "Comprender las causas y efectos de las emociones.",
+                preguntas: [
+                    "¿Consideras que la forma en que una persona expresa sus emociones puede llegar a afectar a otras personas? ¿Por qué?",
+                    "¿Qué estrategias utilizas para manejar emociones como la tristeza o ansiedad?"
+                ]
+            }
+        ];
+
+        // 2. Base de Datos en Memoria Local (Vinculada a localStorage)
+        const DB_KEY = 'encuesta_socioemocional_rovl_db';
+        let dbEstudiantes = JSON.parse(localStorage.getItem(DB_KEY)) || [];
+
+        // 3. Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarCuestionario();
+            actualizarTabla();
+            document.getElementById('fecha').valueAsDate = new Date();
+        });
+
+        // 4. Renderizar Formulario Abierto
+        function renderizarCuestionario() {
+            const container = document.getElementById('contenedorHabilidades');
+            cuestionario.forEach((hab, hIndex) => {
+                const section = document.createElement('div');
+                section.className = "habilidad-card bg-white p-6 rounded-lg shadow-sm border border-gray-200";
+                
+                let htmlPreguntas = '';
+                hab.preguntas.forEach((preg, pIndex) => {
+                    const idText = `q_${hab.id}_${pIndex}`;
+                    htmlPreguntas += `
+                        <div class="mt-4">
+                            <label class="block text-gray-800 font-medium mb-2">${preg}</label>
+                            <textarea id="${idText}" data-habilidad="${hab.titulo}" data-pregunta="${preg}" rows="3" class="pregunta-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-y" placeholder="Escriba la respuesta aquí..."></textarea>
+                        </div>
+                    `;
+                });
+
+                section.innerHTML = `
+                    <h5 class="text-lg font-bold text-blue-800 mb-1">${hab.id}. ${hab.titulo}</h5>
+                    <p class="text-sm text-gray-500 mb-4 italic"><strong>Objetivo:</strong> ${hab.objetivo}</p>
+                    ${htmlPreguntas}
+                `;
+                container.appendChild(section);
+            });
+        }
+
+        // 5. Motor de Evaluación Automática
+        // Evalúa texto en base a esfuerzo/longitud para determinar comprensión y reflexión
+        function evaluarRespuesta(texto) {
+            const limpio = texto.trim();
+            if (limpio.length === 0) return { categoria: "No responde", puntaje: 1 };
+            
+            const numPalabras = limpio.split(/\s+/).length;
+            if (numPalabras <= 7) return { categoria: "Poco aceptable", puntaje: 2 };
+            if (numPalabras <= 20) return { categoria: "Aceptable", puntaje: 3 };
+            return { categoria: "Destacado", puntaje: 4 }; // > 20 palabras indica reflexión adicional/ejemplos
+        }
+
+        function obtenerCategoriaDePromedio(promedio) {
+            if (promedio >= 3.5) return "Destacado";
+            if (promedio >= 2.5) return "Aceptable";
+            if (promedio >= 1.5) return "Poco aceptable";
+            return "No responde";
+        }
+
+        // 6. Procesamiento del Formulario
+        document.getElementById('formularioEncuesta').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Recolectar y evaluar respuestas de las 9 habilidades
+            const evaluacionesHabilidades = {};
+            const respuestasDetalle = [];
+
+            // Inicializar contadores de puntaje para cada habilidad
+            cuestionario.forEach(h => {
+                evaluacionesHabilidades[h.titulo] = { suma: 0, cantidad: 0, preguntas: [] };
+            });
+
+            // Analizar cada Textarea
+            document.querySelectorAll('.pregunta-input').forEach(textarea => {
+                const habilidad = textarea.getAttribute('data-habilidad');
+                const pregunta = textarea.getAttribute('data-pregunta');
+                const respuesta = textarea.value;
+                const evaluacion = evaluarRespuesta(respuesta);
+
+                respuestasDetalle.push({ habilidad, pregunta, respuesta, ...evaluacion });
+                
+                // Sumar para el promedio de la habilidad
+                evaluacionesHabilidades[habilidad].suma += evaluacion.puntaje;
+                evaluacionesHabilidades[habilidad].cantidad += 1;
+            });
+
+            // Consolidar puntajes finales por habilidad
+            const resultadosPorHabilidad = {};
+            for (const hab in evaluacionesHabilidades) {
+                const data = evaluacionesHabilidades[hab];
+                const promedio = data.cantidad > 0 ? (data.suma / data.cantidad) : 1;
+                resultadosPorHabilidad[hab] = {
+                    puntajePromedio: parseFloat(promedio.toFixed(2)),
+                    categoriaFinal: obtenerCategoriaDePromedio(promedio)
+                };
+            }
+
+            // Construir Registro del Estudiante
+            const nuevoEstudiante = {
+                id: Date.now(),
+                apellidosNombres: document.getElementById('nombreCompleto').value.trim().toUpperCase(),
+                edad: document.getElementById('edad').value,
+                sexo: document.getElementById('sexo').value,
+                direccion: document.getElementById('direccion').value.trim(),
+                grado: document.getElementById('grado').value.trim(),
+                fecha: document.getElementById('fecha').value,
+                aplicador: document.getElementById('aplicador').value.trim().toUpperCase(),
+                
+                respuestas: respuestasDetalle,
+                resultadosHabilidades: resultadosPorHabilidad,
+
+                entornoFamiliar1: document.getElementById('entorno_fam_1').value,
+                entornoFamiliar2: document.getElementById('entorno_fam_2').value,
+                entornoEscolar1: document.getElementById('entorno_esc_1').value,
+                entornoEscolar2: document.getElementById('entorno_esc_2').value,
+                estadoDocente: document.getElementById('eval_docente').value
+            };
+
+            // Guardar y persistir
+            dbEstudiantes.push(nuevoEstudiante);
+            guardarYOrdenarDB();
+
+            // Limpiar formulario y reiniciar
+            this.reset();
+            document.getElementById('fecha').valueAsDate = new Date();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            alert(`✅ Evaluación completada y guardada para:\n${nuevoEstudiante.apellidosNombres}`);
+        });
+
+        // 7. Ordenar, Guardar y Renderizar
+        function guardarYOrdenarDB() {
+            // Orden Alfabético
+            dbEstudiantes.sort((a, b) => a.apellidosNombres.localeCompare(b.apellidosNombres));
+            // Guardar en persistencia local
+            localStorage.setItem(DB_KEY, JSON.stringify(dbEstudiantes));
+            // Actualizar vista
+            actualizarTabla();
+        }
+
+        function actualizarTabla() {
+            const tbody = document.getElementById('tablaEstudiantes');
+            const msgVacio = document.getElementById('mensajeVacio');
+            tbody.innerHTML = '';
+
+            if (dbEstudiantes.length === 0) {
+                msgVacio.classList.remove('hidden');
+                return;
+            } else {
+                msgVacio.classList.add('hidden');
+            }
+
+            dbEstudiantes.forEach(est => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50 transition border-b border-gray-100";
+                
+                // Color para estado docente
+                let colorDocente = "text-gray-800 bg-gray-100";
+                if(est.estadoDocente === "Emocionado") colorDocente = "text-green-800 bg-green-100";
+                else if(est.estadoDocente === "Triste") colorDocente = "text-blue-800 bg-blue-100";
+                else if(est.estadoDocente === "Enojado") colorDocente = "text-red-800 bg-red-100";
+                else if(est.estadoDocente.includes("Asustado")) colorDocente = "text-purple-800 bg-purple-100";
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-semibold text-gray-800">${est.apellidosNombres}</td>
+                    <td class="px-6 py-4 text-gray-600">${est.grado}</td>
+                    <td class="px-6 py-4 text-gray-600">${est.fecha}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${colorDocente}">
+                            ${est.estadoDocente}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 8. Exportación a Excel (SheetJS)
+        function descargarExcel() {
+            if (dbEstudiantes.length === 0) {
+                alert("La base de datos está vacía.");
+                return;
+            }
+
+            // Transformar el array anidado a un array de objetos planos para Excel
+            const datosParaExcel = dbEstudiantes.map((est, i) => {
+                const fila = {
+                    "N°": i + 1,
+                    "Apellidos y Nombres": est.apellidosNombres,
+                    "Edad": est.edad,
+                    "Sexo": est.sexo,
+                    "Dirección": est.direccion,
+                    "Grado / Curso": est.grado,
+                    "Fecha Aplicación": est.fecha,
+                    "Aplicador": est.aplicador
+                };
+
+                // Agregar resultados consolidados por Habilidad (Categoría y Puntaje)
+                cuestionario.forEach(h => {
+                    const res = est.resultadosHabilidades[h.titulo];
+                    fila[`[RESULTADO] ${h.titulo}`] = res ? `${res.categoriaFinal} (${res.puntajePromedio} pts)` : "N/A";
+                });
+
+                // Agregar las respuestas individuales (Opcional pero útil para respaldo)
+                est.respuestas.forEach((resp, rIndex) => {
+                    fila[`P${rIndex + 1}: ${resp.habilidad.substring(0, 10)}...`] = resp.respuesta;
+                });
+
+                // Agregar Categorías Adicionales
+                fila["Entorno Familiar 1 (Apoyo)"] = est.entornoFamiliar1;
+                fila["Entorno Familiar 2 (Influencia)"] = est.entornoFamiliar2;
+                fila["Entorno Escolar 1 (Seguridad)"] = est.entornoEscolar1;
+                fila["Entorno Escolar 2 (Pares)"] = est.entornoEscolar2;
+                fila["Evaluación Docente (Estado)"] = est.estadoDocente;
+
+                return fila;
+            });
+
+            // Generar libro de trabajo
+            const worksheet = XLSX.utils.json_to_sheet(datosParaExcel);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Socioemocional");
+
+            // Descargar
+            const fechaStr = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(workbook, `Reporte_Socioemocional_ROVL_${fechaStr}.xlsx`);
+        }
+
+        // 9. Limpiar Base de Datos
+        function limpiarBaseDatos() {
+            if(confirm("⚠️ ATENCIÓN: Esta acción borrará de forma permanente TODOS los registros almacenados de los estudiantes. ¿Desea continuar?")) {
+                localStorage.removeItem(DB_KEY);
+                dbEstudiantes = [];
+                actualizarTabla();
+            }
+        }
+    </script>
+</body>
+</html>
